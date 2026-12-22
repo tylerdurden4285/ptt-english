@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "macros.html" import tr %}{% block body %}
+<section class="hero"><div class="wrap">
+  <h1>Taiwan's biggest forum,<br>in English.</h1>
+  <p>Read PTT boards and comments translated as you go. Write in English and post in Traditional Chinese.</p>
+  <form class="go" action="/go" role="search"><input name="board" placeholder="Board name, e.g. Gossiping" aria-label="Board name" required autocapitalize="off" autocorrect="off" spellcheck="false"><button>Open</button></form>
+  <div class="chips">
+    {% for c in my_cats %}<a class="cat" href="/m/{{ c.id }}">★ {{ c.name }}</a>{% endfor %}
+    {% for b in my_boards %}<a href="/b/{{ b }}">{{ b }}</a>{% endfor %}
+    {% if not my_boards and not my_cats %}<span class="hint">Your categories and saved boards show up here.</span>{% endif %}
+  </div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="head"><h2>Busiest boards right now</h2><a class="link" href="/browse">Browse by category</a></div>
+  {% set top = boards[0].users|int if boards and boards[0].users.isdigit() else 1 %}
+  {% if down %}<div class="notice bad">PTT did not answer, so the busiest boards are missing. Reload in a minute.</div>{% endif %}
+  <ol class="rows cols">
+  {% for b in boards %}<li><a href="/b/{{ b.name }}">
+    <span class="rank">{{ loop.index }}</span>
+    <span><span class="board-name">{{ b.name }}</span>
+      <span class="t">{{ tr(b.title, b.title_en) }}</span><span class="zh">{{ b.category }} · {{ b.title }}</span>
+      {% if b.users.isdigit() %}<span class="bar"><i style="width:{{ [100, (b.users|int) * 100 // top]|min }}%"></i></span>{% endif %}</span>
+    <span class="side">{{ b.users }} online</span>
+  </a></li>{% endfor %}
+  </ol>
+</div></section>{% endblock %}

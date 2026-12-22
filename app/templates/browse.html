@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "macros.html" import tr %}{% block title %}Categories · PTT English{% endblock %}{% block body %}
+<section class="section"><div class="wrap">
+  <div class="head"><h1 class="title">Your categories</h1></div>
+  <p class="soft">Group any boards you like into one combined list of newest posts.</p>
+  {% if my_cats %}<ul class="rows cols">
+  {% for c in my_cats %}<li><a href="/m/{{ c.id }}"><span class="rank" aria-hidden="true">★</span>
+    <span><span class="t">{{ c.name }}</span></span><span class="side">{{ c.boards }} board{{ 's' if c.boards != 1 }}</span></a></li>{% endfor %}
+  </ul>{% endif %}
+  <form method="post" action="/m" class="inline-form">
+    <input name="name" placeholder="New category name" aria-label="New category name" maxlength="40" required>
+    <button class="btn primary">Create category</button></form>
+
+  <div class="head" style="margin-top:56px"><h1 class="title">PTT's categories</h1>
+    <input id="catfilter" type="search" placeholder="Filter categories" aria-label="Filter categories" style="max-width:320px"></div>
+  <p class="soft">Pick a category to see the newest posts from its busiest boards, in one list. Busiest categories first.</p>
+  {% if not cats %}<div class="notice">{% if dir_state.crawling %}The app is reading PTT's 13,000 boards to build this list. It takes about two minutes; reload the page then.{% elif dir_state.error %}Building the category list failed: {{ dir_state.error }}. The app tries again within the hour.{% else %}The category list is not built yet. The app starts reading PTT's boards within the hour.{% endif %}</div>{% endif %}
+  <ul class="rows cols" id="cats">
+  {% for c in cats %}<li data-k="{{ c.label }} {{ c.label_en or '' }}"><a href="/c/{{ c.label|urlencode }}">
+    <span class="rank">{{ loop.index }}</span>
+    <span><span class="t">{{ tr(c.label, c.label_en) }}</span><span class="zh">{{ c.label }}</span></span>
+    <span class="side">{{ c.boards }} board{{ 's' if c.boards != 1 }}<br>{{ c.users }} online</span>
+  </a></li>{% endfor %}
+  </ul>
+  <p class="soft small" id="nomatch" hidden>No category matches that filter.</p>
+</div></section>{% endblock %}

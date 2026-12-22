@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "macros.html" import tr %}{% block title %}{{ art.title_en or art.title }} · PTT English{% endblock %}{% block body %}
+<article class="section"><div class="wrap read">
+  <nav class="crumbs"><a href="/">Home</a><span>/</span><a href="/b/{{ board }}">{{ board }}</a></nav>
+  <h1 class="title" style="font-size:clamp(28px,4.5vw,40px)">{{ tr(art.title, art.title_en) }}</h1>
+  <div class="zh">{{ art.title }}</div>
+  <p class="soft small">{{ art.author }} · {{ art.time }} · <a class="link" href="{{ art.url }}" target="_blank" rel="noopener">Open on PTT</a></p>
+  <div class="body-en lk">{{ tr(art.body, art.body_en, long=true) }}</div>
+  <div class="gallery" id="gallery" aria-label="Pictures in this post"></div>
+  <details><summary>Show original Chinese</summary><div class="body-zh lk" id="body-zh">{{ art.body }}</div></details>
+
+  <div class="head" style="margin-top:40px"><h2>Comments</h2><span class="soft">{{ art.comments|length }}</span></div>
+  {% for c in art.comments %}<div class="comment">
+    <span class="tag {{ 'push' if c.tag == '推' else 'boo' if c.tag == '噓' else '' }}">{{ c.tag }}</span>
+    <div class="lk"><span class="who">{{ c.user }}</span> <span class="soft small">{{ c.time }}</span>
+    {{ tr(c.text, c.text_en) }}<div class="zh">{{ c.text }}</div></div>
+  </div>{% else %}<p class="soft">No comments yet.</p>{% endfor %}
+
+  {% if login_ready %}<form method="post" action="/b/{{ board }}/{{ article_id }}/draft" class="composer">
+    <h2 style="margin-bottom:16px">Add a comment</h2>
+    <div class="kinds" role="radiogroup" aria-label="Comment type">
+      <label><input type="radio" name="kind" value="push" checked>推 Push</label>
+      <label><input type="radio" name="kind" value="arrow">→ Neutral</label>
+      <label><input type="radio" name="kind" value="boo">噓 Boo</label>
+    </div>
+    <textarea name="english" rows="3" required placeholder="Write in English" aria-label="Your comment in English"></textarea>
+    <div class="actions"><button class="btn primary" data-busy="Translating…">Translate and preview</button></div>
+  </form>
+  {% else %}<p class="composer soft small">Commenting is off because no PTT login is set. To turn it on, set PTT_ID and PTT_PASSWORD in the app's .env file and restart it.</p>{% endif %}
+</div></article>{% endblock %}

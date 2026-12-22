@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}New post · {{ board }}{% endblock %}{% block body %}
+<section class="section"><div class="wrap read">
+  <nav class="crumbs"><a href="/">Home</a><span>/</span><a href="/b/{{ board }}">{{ board }}</a></nav>
+  <h1 class="title">New post on {{ board }}</h1>
+  <form method="post" action="/b/{{ board }}/new/draft" style="margin-top:24px">
+    <label class="field">Title<input name="title" required placeholder="Write in English"></label>
+    <label class="field">Category number
+      <input name="category" type="number" min="1" max="9" value="1" style="max-width:96px">
+      <span class="soft">The position of the post type in this board's list on PTT, 1 = first (often 問卦 or 新聞).</span></label>
+    <label class="field">Body<textarea name="body" rows="12" required placeholder="Write in English"></textarea></label>
+    <div class="actions"><button class="btn primary" data-busy="Translating…">Translate and preview</button></div>
+  </form>
+</div></section>{% endblock %}

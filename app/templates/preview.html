@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Check before sending{% endblock %}{% block body %}
+<section class="section"><div class="wrap read">
+  <nav class="crumbs"><a href="/">Home</a><span>/</span><a href="/b/{{ board }}{% if article_id %}/{{ article_id }}{% endif %}">{{ board }}</a></nav>
+  <h1 class="title">Check before sending</h1>
+  <p class="soft">Nothing goes to PTT until you press Send.</p>
+  {% if problem %}<div class="notice bad" role="alert">{{ problem }}</div>{% endif %}
+  <p class="field" style="margin:24px 0 8px">Your English</p><div class="quote">{{ english }}</div>
+  {% if mode == 'comment' %}<form method="post" action="/b/{{ board }}/{{ article_id }}/send" style="margin-top:32px">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  {% else %}<form method="post" action="/b/{{ board }}/new/send" style="margin-top:32px">
+  <input type="hidden" name="category" value="{{ category }}">
+  <label class="field">Chinese title (you can edit)<input name="title_zh" value="{{ title_zh }}"></label>
+  {% endif %}
+  <input type="hidden" name="english" value="{{ english }}">
+  <label class="field">Traditional Chinese to send (you can edit)
+  <textarea name="chinese" rows="{{ 3 if mode == 'comment' else 12 }}">{{ chinese }}</textarea></label>
+  {% if mode == 'comment' and lines and lines > 1 %}<p class="soft small">PTT fits about 23 Chinese characters in one comment line, so this goes out as about {{ lines }} separate lines.</p>{% endif %}
+  {% if back %}<p class="field" style="margin-bottom:8px">That Chinese, read back in English</p><div class="quote soft">{{ back }}</div>{% endif %}
+  {% if not login_ready %}<p class="soft small">Sending is off because no PTT login is set.</p>{% endif %}
+  <div class="actions" style="margin-top:32px">
+    <button type="button" class="btn" data-back>← Change the English</button>
+    {% if login_ready %}<button class="btn primary" data-busy="Sending to PTT…">Send to PTT</button>{% endif %}
+  </div>
+  </form>
+</div></section>{% endblock %}

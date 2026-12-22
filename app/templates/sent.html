@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Sent · PTT English{% endblock %}{% block body %}
+<section class="section"><div class="wrap read">
+  <h1 class="title">Sent</h1><p class="soft">Everything you sent from here. Times are {{ tz_label }} time.</p>
+  <ul class="rows">
+  {% for r in rows %}<li><div class="row" style="grid-template-columns:minmax(0,1fr)"><div>
+    <div class="soft small">{{ r.at }} · <a class="link" href="/b/{{ r.board }}">{{ r.board }}</a> · {{ r.kind }} · <b style="color:{{ 'var(--push)' if r.result == 'sent' else 'var(--red)' }}">{{ r.result }}</b></div>
+    <div>{{ r.english }}</div><div class="zh">{{ r.chinese }}</div></div></div></li>
+  {% else %}<li><div class="row" style="grid-template-columns:minmax(0,1fr)"><span class="soft">Nothing sent yet.</span></div></li>{% endfor %}
+  </ul>
+</div></section>{% endblock %}

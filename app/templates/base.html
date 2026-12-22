@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0f0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>{% block title %}PTT English{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css?v=11">
+<script src="/static/app.js?v=13" defer></script>
+</head><body>
+{% set path = request.url.path %}
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><b>PTT</b> English</a>
+  <nav class="nav">
+    <a href="/"{% if path == '/' %} aria-current="page"{% endif %}>Home</a>
+    <a href="/browse"{% if path == '/browse' or path.startswith('/c/') or path.startswith('/m/') %} aria-current="page"{% endif %}>Categories</a>
+    <a href="/sent"{% if path == '/sent' %} aria-current="page"{% endif %}>Sent</a>
+  </nav>
+</div></header>
+{% set notice = request.query_params.get('notice') %}
+{% if notice %}<div class="wrap"><div class="notice {{ 'ok' if notice == 'sent' else 'bad' }}" role="status">{% if notice == 'sent' %}Sent to PTT.{% else %}PTT did not take it: {{ notice }}{% endif %}</div></div>{% endif %}
+{% block body %}{% endblock %}
+<dialog id="lightbox" closedby="any" aria-label="Picture">
+  <form method="dialog"><button class="lb-close" aria-label="Close picture">✕</button></form>
+  <img alt="Picture from the post">
+</dialog>
+</body></html>

@@ -1,0 +1,10 @@
+{% macro tr(zh, en, long=false) -%}
+<span class="tr{% if long %} long{% endif %}" data-zh="{{ zh }}"{% if en is none %} aria-busy="true"{% endif %}><span class="en">{{ en or '' }}</span></span>
+{%- endmacro %}
+{% macro score(n) -%}
+{% if n == '爆' %}<span class="n hot" title="100+ pushes">100+</span>
+{%- elif n.startswith('X') %}<span class="n neg" title="More boos than pushes">−{{ n[1:] if n[1:] != 'X' else '99' }}</span>
+{%- elif n %}<span class="n{% if n|int >= 10 %} warm{% endif %}">{{ n }}</span>
+{%- else %}<span class="n">0</span>{% endif %}
+{%- endmacro %}
+{% macro users(u) -%}{{ u|int if u.isdigit() else u }}{%- endmacro %}

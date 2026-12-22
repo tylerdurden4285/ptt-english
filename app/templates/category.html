@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "macros.html" import tr, score %}{% block title %}{{ label_en or label }} · PTT English{% endblock %}{% block body %}
+<section class="section"><div class="wrap read">
+  <nav class="crumbs"><a href="/">Home</a><span>/</span><a href="/browse">Categories</a></nav>
+  <h1 class="title">{{ tr(label, label_en) }}</h1><div class="zh">{{ label }}</div>
+  <p class="soft">The {{ posts|length }} newest posts from the {{ picked|length }} busiest of {{ boards|length }} board{{ 's' if boards|length != 1 }} in this category, newest first. Times are {{ tz_label }} time.</p>
+  {% if failed %}<div class="notice bad">PTT did not answer for {{ failed|join(', ') }}, so their posts are missing here.</div>{% endif %}
+  <ul class="rows">
+  {% for p in posts %}<li><a href="/b/{{ p.board }}/{{ p.id }}">{{ score(p.push) }}
+    <span><span class="t">{{ tr(p.title, p.title_en) }}</span><span class="zh">{{ p.title }}</span></span>
+    <span class="side"><span class="board-name">{{ p.board }}</span>{{ p.when }}</span></a></li>
+  {% else %}<li><div class="row"><span></span><span>No posts found.</span></div></li>{% endfor %}
+  </ul>
+  <h2 style="margin-top:48px">All boards in this category</h2>
+  <ul class="rows">
+  {% for b in boards %}<li><a href="/b/{{ b.name }}"><span class="rank" style="font-size:14px;padding-top:4px">{{ b.users }}</span>
+    <span><span class="board-name">{{ b.name }}</span><span class="t">{{ tr(b.title, b.title_en) }}</span><span class="zh">{{ b.title }}</span></span>
+    <span class="side">{% if b.name in my_boards %}Saved{% endif %}</span></a></li>{% endfor %}
+  </ul>
+</div></section>{% endblock %}

@@ -1,0 +1,10 @@
+.git
+.env
+.env.example
+__pycache__
+data
+.venv
+tests
+*.md
+LICENSE
+docker-compose.yaml

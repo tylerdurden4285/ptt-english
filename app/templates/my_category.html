@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% from "macros.html" import tr, score %}{% block title %}{{ cat.name }} · PTT English{% endblock %}{% block body %}
+<section class="section"><div class="wrap read">
+  <nav class="crumbs"><a href="/">Home</a><span>/</span><a href="/browse">Categories</a><span>/</span><span>Yours</span></nav>
+  <h1 class="title">{{ cat.name }}</h1>
+  {% if problem %}<div class="notice bad" role="alert">{{ problem }}</div>{% endif %}
+  {% if not cat.boards %}<div class="notice">This category has no boards yet. Add one below, or use "Add to category" on any board page.</div>
+  {% else %}<p class="soft">The {{ posts|length }} newest posts from {{ picked|length }} board{{ 's' if picked|length != 1 }}, newest first. Times are {{ tz_label }} time.</p>
+  {% if cat.boards|length > cap %}<div class="notice">This category has {{ cat.boards|length }} boards. The list reads the first {{ cap }} by name, so {{ cat.boards[cap:]|join(', ') }} {{ 'is' if cat.boards|length == cap + 1 else 'are' }} left out.</div>{% endif %}
+  {% endif %}
+  {% if failed %}<div class="notice bad">PTT did not answer for {{ failed|join(', ') }}, so their posts are missing here.</div>{% endif %}
+  <ul class="rows">
+  {% for p in posts %}<li><a href="/b/{{ p.board }}/{{ p.id }}">{{ score(p.push) }}
+    <span><span class="t">{{ tr(p.title, p.title_en) }}</span><span class="zh">{{ p.title }}</span></span>
+    <span class="side"><span class="board-name">{{ p.board }}</span>{{ p.when }}</span></a></li>{% endfor %}
+  </ul>
+
+  <h2 style="margin-top:48px">Boards in this category</h2>
+  <ul class="rows">
+  {% for b in cat.boards %}<li><div class="row" style="grid-template-columns:minmax(0,1fr) auto;align-items:center">
+    <a class="board-name" href="/b/{{ b }}">{{ b }}</a>
+    <form method="post" action="/m/{{ cat.id }}/remove"><input type="hidden" name="board" value="{{ b }}"><button class="btn">Remove</button></form>
+  </div></li>{% endfor %}
+  </ul>
+  <form method="post" action="/m/{{ cat.id }}/add" class="inline-form">
+    <input name="board" placeholder="Board name, e.g. Gossiping" aria-label="Board to add" required autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="btn primary" data-busy="Checking PTT…">Add board</button></form>
+
+  <details style="margin-top:32px"><summary>Rename or delete this category</summary>
+    <form method="post" action="/m/{{ cat.id }}/rename" class="inline-form">
+      <input name="name" value="{{ cat.name }}" maxlength="40" aria-label="Category name" required><button class="btn">Rename</button></form>
+    <form method="post" action="/m/{{ cat.id }}/delete" data-confirm="Delete the category “{{ cat.name }}”? Its boards stay on PTT; only your grouping is removed." style="margin-top:16px">
+      <button class="btn danger">Delete category</button></form>
+  </details>
+</div></section>{% endblock %}

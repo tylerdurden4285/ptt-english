@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "macros.html" import tr, score %}{% block title %}{{ board }} · PTT English{% endblock %}{% block body %}
+<section class="section"><div class="wrap read">
+  <nav class="crumbs"><a href="/">Home</a><span>/</span><a href="/browse">Categories</a>{% if label %}<span>/</span><a href="/c/{{ label|urlencode }}">{{ label_en or label }}</a>{% endif %}</nav>
+  <div class="head"><h1 class="title">{{ board }}</h1>
+    <div class="actions" style="margin-top:0">
+      <form method="post" action="/my/{{ board }}"><input type="hidden" name="back" value="/b/{{ board }}">
+        {% if board in my_boards %}<button class="btn on">Saved ✓</button>{% else %}<button class="btn">Save board</button>{% endif %}</form>
+      {% if login_ready %}<a class="btn primary" href="/b/{{ board }}/new">New post</a>{% endif %}
+    </div></div>
+  <details class="addcat"><summary>Add to category{% if in_cats %} <span class="soft small">· in {{ in_cats|length }}</span>{% endif %}</summary>
+    <div class="chipset">
+    {% for c in my_cats %}<form method="post" action="/m/{{ c.id }}/{{ 'remove' if c.id in in_cats else 'add' }}">
+      <input type="hidden" name="board" value="{{ board }}"><input type="hidden" name="back" value="/b/{{ board }}">
+      <button class="btn{% if c.id in in_cats %} on{% endif %}">{{ '✓' if c.id in in_cats else '+' }} {{ c.name }}</button></form>{% endfor %}
+    </div>
+    <form method="post" action="/m" class="inline-form"><input type="hidden" name="board" value="{{ board }}">
+      <input name="name" placeholder="New category name" aria-label="New category name" maxlength="40" required>
+      <button class="btn">Create with this board</button></form>
+  </details>
+  {% if not login_ready %}<p class="soft small">Posting and commenting are off because no PTT login is set. To turn them on, set PTT_ID and PTT_PASSWORD in the app's .env file and restart it.</p>{% endif %}
+  {% if pinned %}<details><summary>Pinned posts ({{ pinned|length }})</summary><ul class="rows">
+  {% for p in pinned %}<li><a href="/b/{{ board }}/{{ p.id }}">{{ score(p.push) }}<span><span class="t">{{ tr(p.title, p.title_en) }}</span><span class="zh">{{ p.title }}</span></span><span></span></a></li>{% endfor %}
+  </ul></details>{% endif %}
+  <ul class="rows" style="margin-top:8px">
+  {% for p in posts %}<li><a href="/b/{{ board }}/{{ p.id }}">{{ score(p.push) }}
+    <span><span class="t">{{ tr(p.title, p.title_en) }}</span><span class="zh">{{ p.title }}</span></span>
+    <span class="side">{{ p.author }}<br>{{ p.date }}</span></a></li>
+  {% else %}<li><div class="row"><span></span><span>This page has no posts.</span></div></li>{% endfor %}
+  </ul>
+  <nav class="pager">{% if newer %}<a class="btn" href="/b/{{ board }}?page={{ newer }}">← Newer</a>{% else %}<span></span>{% endif %}
+  {% if older %}<a class="btn" href="/b/{{ board }}?page={{ older }}">Older →</a>{% endif %}</nav>
+</div></section>{% endblock %}
